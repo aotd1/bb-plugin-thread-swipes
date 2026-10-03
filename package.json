@@ -1,0 +1,70 @@
+{
+  "name": "bb-plugin-recent-thread-swipes",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "bb": ">=0.44",
+    "bbPluginSdk": ">=0.5.29"
+  },
+  "bb": {
+    "name": "Recent Thread Swipes",
+    "description": "Swipe recent threads to pin, archive, or delete on the mobile home screen.",
+    "branding": {
+      "icon": "ArrowLeftRight",
+      "logo": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon.png"
+      }
+    },
+    "app": "./app.tsx",
+    "server": "./server.ts"
+  },
+  "dependencies": {
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.5.29",
+    "@testing-library/react": "^16.3.0",
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "better-sqlite3": "^12.0.0",
+    "cron-parser": "^5.10.1",
+    "hono": "^4.11.9",
+    "jsdom": "^26.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sonner": "^1.7.4",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "bb plugin build"
+  },
+  "license": "MIT",
+  "files": [
+    "dist/",
+    "assets/icon.png",
+    "app.tsx",
+    "server.ts",
+    "src/",
+    "skills/",
+    "PLUGIN_OVERVIEW.md",
+    "README.md",
+    "LICENSE",
+    "media/swipes-demo.mp4",
+    "media/screenshots/"
+  ],
+  "author": {
+    "name": "Alexey Ashurok",
+    "url": "https://github.com/aotd1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aotd1/bb-plugin-recent-thread-swipes.git"
+  },
+  "homepage": "https://github.com/aotd1/bb-plugin-recent-thread-swipes#readme"
+}
