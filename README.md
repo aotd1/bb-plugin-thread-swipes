@@ -2,7 +2,7 @@
 
 Swipe existing Recent rows on BB's mobile home screen.
 
-[Watch the mobile browser demonstration](media/swipes-demo.mp4). The recording shows the installed plugin in BB; thread names and workspace labels are anonymized only in the recording browser. Temporary thread actions are undone afterward.
+Restored from the original BB thread history on October 3, 2026. The original icon was recovered exactly; the original demonstration video and publication screenshots were not recovered. See [recovery and verification notes](RECOVERY.md).
 
 - Right: Pin or Unpin.
 - Left: Archive at 25% of the row width, Delete at 55%.
@@ -14,7 +14,7 @@ Delete has no confirmation dialog. It first archives the thread and its descenda
 
 Archive/Delete follow BB's recursive thread behavior. BB's own environment and running-agent lifecycle rules still apply to archiving. Unarchiving elsewhere before the deadline cancels a staged delete. Failed deletion leaves the thread archived and offers restoration rather than retrying destructive deletion.
 
-The plugin uses BB's trusted content scripts and `experimental_appOverlay` to decorate `[data-root-compose-mobile-recents]`; it does not replace the list or mutate React-owned children. Pin state and actions use the public Plugin SDK. Desktop sidebar rows are unaffected. Unknown DOM structures are skipped. Compatibility verified against BB 0.44.0 / SDK 0.5.29; the Recent DOM contract must be checked after BB updates.
+The plugin uses BB's trusted content scripts and `experimental_appOverlay` to decorate `[data-root-compose-mobile-recents]`; it does not replace the list or mutate React-owned children. Pin state and actions use the public Plugin SDK. Desktop sidebar rows are unaffected. Unknown DOM structures are skipped. Compatibility verified against BB 0.45.0 / SDK 0.6.16; the Recent DOM contract must be checked after BB updates.
 
 ## Keyboard
 
@@ -24,12 +24,13 @@ Focus a Recent thread link. Alt+Right reveals Pin/Unpin, Alt+Left reveals Archiv
 
 ```sh
 npm ci
-bb plugin types .
 npm run typecheck
 npm test
 bb plugin build .
 bb plugin install . --yes
 ```
+
+SDK 0.6.16 is supplied by `vendor-sdk/get-bb-plugin-sdk-0.6.16.tgz`, packed from the source tree used for the installed BB build. This version was not available on npm during recovery. Keep the local dependency until the corresponding package is published. `bb plugin types .` can replace it with an unavailable registry version; when updating BB, explicitly refresh the SDK archive or switch to a published matching version before installing dependencies.
 
 Sources: `app.tsx` owns SDK access, portals and undo toasts; `src/enhancer.ts` owns gestures and DOM cleanup; `src/gesture.ts` owns thresholds; `server.ts` owns serialized actions and durable undo tickets. Reload or disable cleans up every listener, observer, portal, timer and owned CSS property.
 
