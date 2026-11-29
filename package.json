@@ -1,20 +1,16 @@
 {
   "name": "bb-plugin-recent-thread-swipes",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "engines": {
-    "bb": ">=0.44",
-    "bbPluginSdk": ">=0.5.29"
+    "bb": ">=0.45.0",
+    "bbPluginSdk": ">=0.6.16"
   },
   "bb": {
-    "name": "Recent Thread Swipes",
-    "description": "Swipe recent threads to pin, archive, or delete on the mobile home screen.",
+    "name": "Thread Swipes",
+    "description": "Configure swipe actions for mobile threads.",
     "branding": {
-      "icon": "ArrowLeftRight",
-      "logo": {
-        "light": "./assets/icon.png",
-        "dark": "./assets/icon.png"
-      }
+      "icon": "./assets/mark.svg"
     },
     "app": "./app.tsx",
     "server": "./server.ts"
@@ -55,7 +51,9 @@
     "PLUGIN_OVERVIEW.md",
     "README.md",
     "LICENSE",
-    "RECOVERY.md"
+    "RECOVERY.md",
+    "HUGEICONS-LICENSE",
+    "assets/mark.svg"
   ],
   "author": {
     "name": "Alexey Ashurok",

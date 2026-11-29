@@ -1,24 +1,24 @@
-# Recent Thread Swipes
+# Thread Swipes
 
-Swipe existing Recent rows on BB's mobile home screen.
+Configure swipe actions for mobile Recent rows and parent threads in the built-in sidebar or BB Sidebar.
 
-Restored from the original BB thread history on October 3, 2026. The original icon was recovered exactly; the original demonstration video and publication screenshots were not recovered. See [recovery and verification notes](RECOVERY.md).
+Restored from the original BB thread history on October 3, 2026. The original icon was recovered during restoration; the original demonstration video and publication screenshots were not recovered. See [recovery and verification notes](RECOVERY.md).
 
 - Right: Pin or Unpin.
-- Left: Archive at 25% of the row width, Delete at 55%.
-- Before 25%: gray background; releasing springs the row back without a mutation.
+- Left: Archive at 22% of the row width, Delete at 50%.
+- Before 22%: gray background; releasing springs the row back without a mutation.
 - Threshold changes animate the color, text and icon. Release in an active zone fills the row in the gesture direction. Archive and Delete then collapse it from bottom to top.
-- A single dark toast with **Отменить** appears at release, alongside the row animation. Each new action replaces its contents and targets only the latest gesture. The server grants a 10-second undo window once the action is applied; an earlier Undo tap waits for that action's ticket.
+- A single dark toast with **Undo** appears at release, alongside the row animation. Each new action replaces its contents and targets only the latest gesture. The server grants a 10-second undo window once the action is applied; an earlier Undo tap waits for that action's ticket.
 
 Delete has no confirmation dialog. It first archives the thread and its descendants, then permanently deletes them after the undo window. Undo restores only threads archived by this action, with owners restored before descendants. Pending deletes persist in the plugin's database and survive page refresh or plugin reload. Disabling the plugin pauses pending deletion; enabling it resumes expired jobs. Removing the plugin discards the jobs and leaves the staged threads recoverable in BB's Archive list.
 
 Archive/Delete follow BB's recursive thread behavior. BB's own environment and running-agent lifecycle rules still apply to archiving. Unarchiving elsewhere before the deadline cancels a staged delete. Failed deletion leaves the thread archived and offers restoration rather than retrying destructive deletion.
 
-The plugin uses BB's trusted content scripts and `experimental_appOverlay` to decorate `[data-root-compose-mobile-recents]`; it does not replace the list or mutate React-owned children. Pin state and actions use the public Plugin SDK. Desktop sidebar rows are unaffected. Unknown DOM structures are skipped. Compatibility verified against BB 0.45.0 / SDK 0.6.16; the Recent DOM contract must be checked after BB updates.
+The plugin uses BB's trusted content scripts and `experimental_appOverlay` to decorate `[data-root-compose-mobile-recents]` and supported sidebar rows; it does not replace the lists. Pin state and actions use the public Plugin SDK. Desktop sidebar rows are unaffected. Unknown DOM structures are skipped. Compatibility verified against BB 0.45.0 / SDK 0.6.16; the Recent DOM contract must be checked after BB updates.
 
 ## Keyboard
 
-Focus a Recent thread link. Alt+Right reveals Pin/Unpin, Alt+Left reveals Archive, Alt+Shift+Left reveals Delete. Tab/Enter activates the revealed button; Escape cancels. Vertical scrolling, pinch zoom and child disclosure controls retain their normal behavior. Reduced motion is respected.
+Focus a supported thread link. Alt+Right and Alt+Left reveal configured actions; Alt+Shift+Left reveals the second available left action. Tab/Enter activates the revealed button; Escape cancels. Vertical scrolling, pinch zoom and child disclosure controls retain their normal behavior. Reduced motion is respected.
 
 ## Development
 
@@ -42,4 +42,12 @@ Sources: `app.tsx` owns SDK access, portals and undo toasts; `src/enhancer.ts` o
 
 ## License
 
-MIT. The icon was generated with the built-in image generation tool; its prompt is recorded in `docs/icon-prompt.md`.
+MIT. The action icons include Hugeicons artwork; see `HUGEICONS-LICENSE`.
+
+On iPhone standalone web apps, the plugin also handles right swipes beginning within 24 px of the left edge to open the sidebar without navigating back. It ignores interactive controls and opens after release; vertical scrolling beginning in that narrow strip may be affected.
+
+On mobile, when BB Sidebar is active, the same gestures are available on its parent thread cards. Child thread rows are not enhanced. Root threads in the built-in mobile sidebar are also supported.
+
+The plugin settings page configures up to three consecutive actions per direction (22%, 50%, 70%). Assignments are saved across reloads; removing a step shifts later steps. An empty direction is disabled. When BB Sidebar is stopped, its unavailable actions are skipped while the saved assignments are retained. Settle may release resources; Undo restores the shelf state, not closed terminals.
+
+BB Sidebar adds Settle, Park and Snooze shortcuts configured in BB Sidebar. Calendar times follow the selecting device’s local timezone and Sidebar’s configured presets. Undo for Snooze wakes the thread through BB Sidebar; it restores prior pinning but does not restore released resources. Park has no Undo. Existing assignments remain intact while BB Sidebar is unavailable.
