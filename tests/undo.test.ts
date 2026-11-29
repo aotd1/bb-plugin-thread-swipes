@@ -7,8 +7,9 @@ function fixture() {
   let visible: UndoNotice | undefined;
   const apply = vi.fn(async (id: string) => ticket(id)), undo = vi.fn(async (_id: string) => {});
   const show = vi.fn((notice: UndoNotice) => { visible = notice; }), dismiss = vi.fn(() => { visible = undefined; });
-  const manager = new LatestUndo({ apply, undo, show, dismiss });
-  return { manager, apply, undo, show, dismiss, visible: () => visible };
+  const inform = vi.fn();
+  const manager = new LatestUndo({ apply, undo, show, dismiss, inform });
+  return { manager, apply, undo, show, dismiss, inform, visible: () => visible };
 }
 it('shows Undo at release and accepts a tap before animation and apply complete', async () => {
   const f = fixture(), animation = deferred<boolean>(), response = deferred<UndoTicket>();
@@ -65,4 +66,28 @@ it('dismisses a cancelled gesture without mutating and stops RPC work after disp
   const animation = deferred<boolean>(); const run = f.manager.run('two', 'delete', 'Delete', animation.promise);
   f.manager.dispose(); animation.resolve(true); await run;
   expect(f.apply).not.toHaveBeenCalled(); expect(f.visible()).toBeUndefined();
+});
+
+it.each(['park'] as const)('does not offer Undo for %s and reports success after completion', async action => {
+  const f = fixture(), animation = deferred<boolean>();
+  const run = f.manager.run('one', action, 'Waiting', animation.promise);
+  expect(f.visible()).toBeUndefined(); expect(f.inform).not.toHaveBeenCalled();
+  animation.resolve(true); await run;
+  expect(f.show).not.toHaveBeenCalled(); expect(f.inform).toHaveBeenCalledExactlyOnceWith('one');
+});
+it('does not let a late non-undo action replace a newer Undo notice', async () => {
+  const f = fixture(), response = deferred<UndoTicket>();
+  f.apply.mockImplementationOnce(() => response.promise);
+  const first = f.manager.run('one', 'park', 'Parked', Promise.resolve(true));
+  await Promise.resolve();
+  await f.manager.run('two', 'archive', 'Archived', Promise.resolve(true));
+  response.resolve(ticket('one')); await first;
+  expect(f.inform).not.toHaveBeenCalled(); expect(f.visible()?.label).toBe('two');
+});
+it('offers Undo for snooze and wakes via the ticket', async () => {
+  const f = fixture();
+  await f.manager.run('one', 'snooze_1h', 'Snoozed', Promise.resolve(true), Date.now() + 3_600_000);
+  expect(f.visible()).toBeDefined();
+  await f.visible()!.undo();
+  expect(f.undo).toHaveBeenCalledExactlyOnceWith('one');
 });

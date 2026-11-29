@@ -49,7 +49,7 @@ describe('reversible swipe actions', () => {
   it('rejects late undo and cancels deletion when restored elsewhere', async () => {
     const ticket = await apply('delete'); thread.archivedAt = null;
     vi.setSystemTime(Date.now() + 11_000);
-    await expect(host.harness.behavior.callRpc('undo', { id: ticket.id })).rejects.toThrow('истекло');
+    await expect(host.harness.behavior.callRpc('undo', { id: ticket.id })).rejects.toThrow('expired');
     const svc = host.harness.behavior.runService('finish-deletes');
     await vi.advanceTimersByTimeAsync(300); svc.controller.abort(); await svc.done;
     expect(deleted).not.toHaveBeenCalled();
@@ -73,5 +73,34 @@ describe('reversible swipe actions', () => {
     const ticket = await apply('archive');
     await host.harness.behavior.callRpc('undo', { id: ticket.id });
     expect(thread.archivedAt).toBeNull(); expect(child.archivedAt).toBeNull(); expect(deleted).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('swipe configuration', () => {
+  it('persists sequential assignments through reload, including empty directions', async () => {
+    const config = { right: [], left: ['settle', 'delete', 'pin'] };
+    await host.harness.behavior.callRpc('setConfig', config);
+    host = await host.harness.lifecycle.reload(plugin);
+    const result = await host.harness.behavior.callRpc('getConfig', null) as {config: unknown};
+    expect(result.config).toEqual(config);
+  });
+  it('rejects more than three assignments', async () => {
+    await expect(host.harness.behavior.callRpc('setConfig', { right: ['pin','pin','pin','pin'], left: [] })).rejects.toThrow();
+  });
+});
+
+describe('Settle integration', () => {
+  it('uses Sidebar undo token rather than returning the tree to a guessed state', async () => {
+    const token = '12345678-1234-4234-8234-123456789012';
+    const calls: {method: string; input: unknown}[] = [];
+    await host.harness.lifecycle.dispose();
+    host = createFakePluginHost({ pluginId: 'recent-thread-swipes', sdk: { threads: {
+      get: async () => thread,
+    }, plugins: { callRpc: (async (args: {method: string; input: unknown}) => { calls.push({ method: args.method, input: args.input }); return args.method === 'settle' ? { ok: true, undoToken: token } : { ok: true }; }) as never } } });
+    await plugin(host.bb);
+    const ticket = await apply('settle');
+    await host.harness.behavior.callRpc('undo', { id: ticket.id });
+    expect(calls).toEqual([{ method: 'settle', input: { threadId: thread.id } }, { method: 'unsettle', input: { threadId: thread.id, undoToken: token } }]);
   });
 });

@@ -13,8 +13,9 @@ it('validates the SDK registrations, renders a portal and removes it on teardown
   cleanups.push(() => scripts.lifecycle.dispose());
   const thread = { id: 'thr_one', displayTitle: 'Thread', isPinned: false, isArchived: false, isHidden: false } as PluginSidebarThread;
   let slot: ReturnType<typeof renderSlot>;
-  await act(async () => { slot = renderSlot(app.appOverlays[0]!, {}, { sidebarThreads: { threads: [thread] }, rpc: { pending: () => [] } }); });
+  await act(async () => { slot = renderSlot(app.appOverlays[0]!, {}, { sidebarThreads: { threads: [thread] }, rpc: { pending: () => [], getConfig: () => ({ config: {right: ['pin'], left: ['archive', 'delete']}, settleAvailable: false }) } }); });
   cleanups.push(() => slot.lifecycle.unmount());
+  await act(async () => { await Promise.resolve(); });
   expect(document.querySelector('.rts-layer .rts-action')).not.toBeNull();
   expect(document.querySelector('.rts-action')?.getAttribute('tabindex')).toBe('-1');
   await scripts.lifecycle.dispose();
