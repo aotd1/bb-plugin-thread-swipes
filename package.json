@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-recent-thread-swipes",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "engines": {
     "bb": ">=0.45.0",
@@ -19,7 +19,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@get-bb/plugin-sdk": "file:vendor-sdk/get-bb-plugin-sdk-0.6.16.tgz",
+    "@get-bb/plugin-sdk": "0.6.16",
     "@testing-library/react": "^16.3.0",
     "@types/better-sqlite3": "^7.6.12",
     "@types/node": "^22.0.0",
@@ -43,7 +43,6 @@
   "license": "MIT",
   "files": [
     "dist/",
-    "assets/icon.png",
     "app.tsx",
     "server.ts",
     "src/",
@@ -51,9 +50,9 @@
     "PLUGIN_OVERVIEW.md",
     "README.md",
     "LICENSE",
-    "RECOVERY.md",
     "HUGEICONS-LICENSE",
-    "assets/mark.svg"
+    "assets/mark.svg",
+    "assets/swipe-preview.gif"
   ],
   "author": {
     "name": "Alexey Ashurok",
@@ -61,7 +60,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://git.aotd.ru/aotd/bb-plugin-recent-thread-swipes.git"
+    "url": "https://git.aotd.ru/aotd/bb-plugin-thread-swipes.git"
   },
-  "homepage": "https://git.aotd.ru/aotd/bb-plugin-recent-thread-swipes"
+  "homepage": "https://git.aotd.ru/aotd/bb-plugin-thread-swipes"
 }
