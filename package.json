@@ -53,7 +53,8 @@
     "HUGEICONS-LICENSE",
     "assets/mark.svg",
     "assets/swipe-preview.gif",
-    "screenshots/settings.jpg"
+    "screenshots/settings.jpg",
+    "screenshots/swipe-mobile.jpg"
   ],
   "author": {
     "name": "Alexey Ashurok",
@@ -75,6 +76,7 @@
   "bbMarketplace": {
     "category": "thread-management",
     "screenshots": [
+      "./screenshots/swipe-mobile.jpg",
       "./screenshots/settings.jpg"
     ]
   }
