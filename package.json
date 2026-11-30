@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-recent-thread-swipes",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "engines": {
     "bb": ">=0.45.0",
@@ -8,7 +8,7 @@
   },
   "bb": {
     "name": "Thread Swipes",
-    "description": "Configure swipe actions for mobile threads.",
+    "description": "Organize threads with a swipe on your phone. Assign up to three actions in each direction to pin, archive, or delete threads. Add BB Sidebar for Settle, Park, and configurable Snooze shortcuts.",
     "branding": {
       "icon": "./assets/mark.svg"
     },
@@ -52,7 +52,8 @@
     "LICENSE",
     "HUGEICONS-LICENSE",
     "assets/mark.svg",
-    "assets/swipe-preview.gif"
+    "assets/swipe-preview.gif",
+    "screenshots/settings.jpg"
   ],
   "author": {
     "name": "Alexey Ashurok",
@@ -60,7 +61,21 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://git.aotd.ru/aotd/bb-plugin-thread-swipes.git"
+    "url": "https://github.com/aotd1/bb-plugin-thread-swipes.git"
   },
-  "homepage": "https://git.aotd.ru/aotd/bb-plugin-thread-swipes"
+  "homepage": "https://github.com/aotd1/bb-plugin-thread-swipes",
+  "keywords": [
+    "bb-plugin",
+    "swipe",
+    "gestures",
+    "mobile",
+    "threads",
+    "sidebar"
+  ],
+  "bbMarketplace": {
+    "category": "thread-management",
+    "screenshots": [
+      "./screenshots/settings.jpg"
+    ]
+  }
 }
