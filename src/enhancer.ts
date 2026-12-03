@@ -1,5 +1,5 @@
 import { activeActions, gestureAxis, swipeState, threadIdFromHref, type SwipeAction } from './gesture';
-import { DEFAULT_CONFIG, type SwipeConfig } from './config';
+import { DEFAULT_CONFIG, snoozeColors, type SwipeConfig } from './config';
 let swipeConfig: SwipeConfig = DEFAULT_CONFIG, settleAvailable = false;
 let configuredPresets = '', activeKey = '';
 export function configureSwipes(config: SwipeConfig, available: boolean, presets = '') {
@@ -120,7 +120,7 @@ class RecentEnhancer {
     if (changed) this.emit();
   }
   private clearChain(entry: OwnedRow) {
-    for (const child of entry.chain ?? []) { child.removeAttribute('data-rts-chain'); child.style.removeProperty('--rts-chain-height'); }
+    for (const child of entry.chain ?? []) { child.removeAttribute('data-rts-chain'); child.removeAttribute('data-rts-chain-direction'); child.style.removeProperty('--rts-chain-height'); child.style.removeProperty('--rts-chain-color'); }
     entry.chain = undefined;
   }
   private remove(entry: OwnedRow) {
@@ -263,48 +263,44 @@ class RecentEnhancer {
     return entry.row.isConnected && !!bridge && entry.busy && entry.phase === phase;
   }
   private async finishAnimation(entry: OwnedRow, action: SwipeAction): Promise<boolean> {
+    const descendants = (entry.chain ?? []).map(async (child, index) => {
+      if (!await this.wait((index + 1) * 80) || !entry.row.isConnected || !bridge || !entry.busy) return false;
+      child.dataset.rtsChain = 'fill';
+      if (!await this.wait(260) || !entry.row.isConnected || !entry.busy) return false;
+      child.dataset.rtsChain = 'collapse';
+      return this.wait(230);
+    });
     if (!await this.wait(260) || !this.animationActive(entry, 'fill')) return false;
-    if (action !== 'pin') {
+    const stays = action === 'pin' || (action.startsWith('snooze_') && !!entry.row.closest('[data-root-compose-mobile-recents]'));
+    if (!stays) {
       this.setPhase(entry, 'collapse'); this.emit();
       if (!await this.wait(230) || !this.animationActive(entry, 'collapse')) return false;
       this.setPhase(entry, 'hidden'); this.emit();
-      // Only BB Sidebar parent cards own this tree. Animate visible child rows,
-      // never their containing lists, so nested rows remain independently visible.
-      const children = entry.row.matches('[data-parent-card]')
-        ? Array.from(entry.row.closest('li')?.querySelectorAll<HTMLElement>('[data-child-thread-row]') ?? [])
-            .filter(child => child.getBoundingClientRect().height > 0)
-        : [];
-      entry.chain = children;
-      for (const child of children) {
-        child.style.setProperty('--rts-chain-height', `${child.getBoundingClientRect().height}px`);
-        child.setAttribute('data-rts-chain', 'ready');
-      }
-      if (children.length) {
-        // Resolve the initial height before beginning each staggered transition.
-        void children[0]!.offsetHeight;
-        const stagger = Math.min(80, 1600 / Math.max(1, children.length - 1));
-        for (const child of children) {
-          if (!this.animationActive(entry, 'hidden')) { this.clearChain(entry); return false; }
-          child.setAttribute('data-rts-chain', 'collapse');
-          if (!await this.wait(stagger)) { this.clearChain(entry); return false; }
-        }
-        if (!await this.wait(180) || !this.animationActive(entry, 'hidden')) { this.clearChain(entry); return false; }
-      }
     }
-    return true;
+    return (await Promise.all(descendants)).every(Boolean) && entry.row.isConnected && entry.busy;
   }
   private async commit(row: HTMLElement) {
     const entry = this.rows.get(row), currentBridge = bridge;
     if (!entry || entry.busy || !entry.armed || !currentBridge?.thread(entry.id)) return;
     const action = entry.action, sign = entry.offset > 0 ? 1 : -1;
     entry.busy = true; entry.revealed = false; entry.height = row.getBoundingClientRect().height;
+    const children = row.matches('[data-parent-card]') && (action === 'archive' || action === 'delete' || action.startsWith('snooze_'))
+      ? Array.from(row.closest('li')?.querySelectorAll<HTMLElement>('[data-child-thread-row]') ?? []).filter(child => child.getBoundingClientRect().height > 0) : [];
+    entry.chain = children;
+    for (const child of children) {
+      child.style.setProperty('--rts-chain-height', `${child.getBoundingClientRect().height}px`);
+      child.style.setProperty('--rts-chain-color', action === 'archive' ? '#26852e' : action === 'delete' ? '#e52632' : snoozeColors(action, configuredPresets)?.background ?? '#7955aa');
+      child.dataset.rtsChainDirection = sign > 0 ? 'right' : 'left';
+      child.dataset.rtsChain = 'ready';
+    }
+    if (children.length) void children[0]!.offsetHeight;
     row.style.setProperty('--rts-height', `${entry.height}px`);
     this.setPhase(entry, 'fill'); this.setOffset(entry, sign * row.getBoundingClientRect().width); this.emit();
     try {
       // The bridge shows Undo now; mutation waits until the row has animated.
       await currentBridge.run(entry.id, action, this.finishAnimation(entry, action));
       if (this.disposed || !this.rows.has(row)) return;
-      if (action === 'pin') { this.reset(entry); entry.busy = false; this.emit(); }
+      if (action === 'pin' || (action.startsWith('snooze_') && !!row.closest('[data-root-compose-mobile-recents]'))) { this.reset(entry); entry.busy = false; this.emit(); }
       // A very fast Undo or interrupted realtime update can keep the same DOM
       // row alive. Never leave that row permanently collapsed.
       else entry.timer = setTimeout(() => {

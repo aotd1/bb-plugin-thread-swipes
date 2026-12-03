@@ -47,9 +47,12 @@
 [data-sidebar="content"] [data-sidebar-rename-row].rts-row .rts-action-content { height: 100%; padding-inline: 10px; gap: 6px; font-size: 12px; }
 [data-sidebar="content"] [data-sidebar-rename-row].rts-row .rts-action svg { width: 16px; height: 16px; }
 
-[data-bb-sidebar-root] [data-child-thread-row][data-rts-chain] { height: var(--rts-chain-height) !important; overflow: hidden; transform-origin: top; }
-[data-bb-sidebar-root] [data-child-thread-row][data-rts-chain="collapse"] { height: 0 !important; opacity: 0; transform: translateX(-12px); transition: height 200ms ease, opacity 160ms ease, transform 200ms ease; }
-@media (prefers-reduced-motion: reduce) { [data-bb-sidebar-root] [data-child-thread-row][data-rts-chain] { transition: none !important; } }
+[data-bb-sidebar-root] [data-child-thread-row][data-rts-chain] { position: relative; height: var(--rts-chain-height) !important; overflow: hidden; }
+[data-bb-sidebar-root] [data-child-thread-row][data-rts-chain]::after { content: ''; position: absolute; inset: 0; z-index: 10; pointer-events: none; background: var(--rts-chain-color); transform: scaleX(0); transform-origin: right; transition: transform 260ms cubic-bezier(.2,.8,.2,1); }
+[data-bb-sidebar-root] [data-child-thread-row][data-rts-chain-direction="right"]::after { transform-origin: left; }
+[data-bb-sidebar-root] [data-child-thread-row][data-rts-chain="fill"]::after, [data-bb-sidebar-root] [data-child-thread-row][data-rts-chain="collapse"]::after { transform: scaleX(1); }
+[data-bb-sidebar-root] [data-child-thread-row][data-rts-chain="collapse"] { height: 0 !important; min-height: 0 !important; padding-block: 0; margin-block: 0; transition: height 220ms cubic-bezier(.4,0,.2,1), margin 220ms, padding 220ms; }
+@media (prefers-reduced-motion: reduce) { [data-bb-sidebar-root] [data-child-thread-row][data-rts-chain], [data-bb-sidebar-root] [data-child-thread-row][data-rts-chain]::after { transition: none !important; } }
 
 .rts-action[data-action="settle"] { right: 0; }
 .rts-action[data-action="settle"][data-armed="true"] { background: #287d78; }

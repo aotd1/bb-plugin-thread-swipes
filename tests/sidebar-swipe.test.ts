@@ -36,15 +36,35 @@ it('swipes the parent and leaves child threads and controls untouched', async ()
   expect(child.getAttribute('data-rts-phase')).toBeNull();
   await vi.advanceTimersByTimeAsync(500);
 });
-it('collapses visible descendants in order after the parent and restores them on disposal', async () => {
+it('keeps a snoozed Recent row visible after the action', async () => {
+  configureSwipes({ right: ['snooze_1h'], left: [] }, true);
+  const row = document.querySelector<HTMLElement>('[data-root-compose-mobile-recents] li')!;
+  const link = row.querySelector('a')!;
+  pointer('pointerdown', 20, link); pointer('pointermove', 140, link); pointer('pointerup', 140, link);
+  expect(run).toHaveBeenCalledExactlyOnceWith('thr_parent', 'snooze_1h', expect.any(Promise));
+  await vi.advanceTimersByTimeAsync(260);
+  expect(row.dataset.rtsPhase).toBe('spring');
+  await vi.advanceTimersByTimeAsync(420);
+  expect(row.dataset.rtsPhase).toBe('idle');
+});
+it('staggers the fill and collapse of descendants and restores them on disposal', async () => {
   const parent = document.querySelector('[data-bb-sidebar-root] [data-parent-card]')!;
   const first = document.querySelector<HTMLElement>('[data-child-thread-row]')!;
   const second = first.cloneNode(true) as HTMLElement; first.parentElement!.append(second);
   second.getBoundingClientRect = first.getBoundingClientRect;
   const link = parent.querySelector('a')!;
   pointer('pointerdown', 250, link); pointer('pointermove', 130, link); pointer('pointerup', 130, link);
-  await vi.advanceTimersByTimeAsync(490);
-  expect(first.dataset.rtsChain).toBe('collapse'); expect(second.dataset.rtsChain).toBe('ready');
+  expect(first.dataset.rtsChain).toBe('ready'); expect(second.dataset.rtsChain).toBe('ready');
+  expect(first.style.getPropertyValue('--rts-chain-color')).toBe('#26852e');
+  await vi.advanceTimersByTimeAsync(80);
+  expect(first.dataset.rtsChain).toBe('fill'); expect(second.dataset.rtsChain).toBe('ready');
+  await vi.advanceTimersByTimeAsync(80);
+  expect(second.dataset.rtsChain).toBe('fill');
+  await vi.advanceTimersByTimeAsync(100);
+  expect(parent.getAttribute('data-rts-phase')).toBe('collapse');
+  expect(first.dataset.rtsChain).toBe('fill'); expect(second.dataset.rtsChain).toBe('fill');
+  await vi.advanceTimersByTimeAsync(80);
+  expect(first.dataset.rtsChain).toBe('collapse'); expect(second.dataset.rtsChain).toBe('fill');
   await vi.advanceTimersByTimeAsync(80);
   expect(second.dataset.rtsChain).toBe('collapse');
   dispose(); expect(first.hasAttribute('data-rts-chain')).toBe(false); expect(second.hasAttribute('data-rts-chain')).toBe(false);
